@@ -22,6 +22,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false   # yazma anahtarı pip ve betik adımlarında diskte durmasın
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -45,5 +47,5 @@ jobs:
           git init -q
           git checkout -q -b veri
           git add .
-          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q -m "Hava paketi"
+          git -c "user.name=github-actions[bot]" -c "user.email=41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Hava paketi"
           git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}" veri
