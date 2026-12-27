@@ -1,0 +1,49 @@
+name: Hava paketi
+
+# ECMWF koşuları 00, 06, 12, 18 UTC; açık depoya yaklaşık 6 saat sonra düşer.
+# Her koşu için iki deneme var; paket hazırsa ikincisi hiçbir şey yapmaz.
+on:
+  schedule:
+    - cron: '23 0,1,6,7,12,13,18,19 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: paket
+  cancel-in-progress: false
+
+jobs:
+  paket:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest test_paket
+      - name: Yayındaki paketi al
+        run: |
+          mkdir cikti
+          if git fetch --depth 1 origin veri; then git archive FETCH_HEAD | tar -x -C cikti; fi
+          cp cikti/bilgi.json onceki.json 2>/dev/null || true
+      - run: python paket.py cikti
+      - name: veri dalına yaz (tek kayıt, geçmiş birikmez)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ ! -f cikti/bilgi.json ]; then echo "paket yok"; exit 0; fi
+          if cmp -s cikti/bilgi.json onceki.json; then echo "yeni koşu yok"; exit 0; fi
+          cp ATIF.md cikti/
+          cd cikti
+          git init -q
+          git checkout -q -b veri
+          git add .
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q -m "Hava paketi"
+          git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}" veri
