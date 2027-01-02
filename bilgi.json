@@ -1,0 +1,12 @@
+{
+ "surum": 1,
+ "model": "ecmwf_ifs",
+ "kosu": 1798869600,
+ "uretim": 1798900801,
+ "z0": 1798884000,
+ "saat": 66,
+ "dosya": "paket-1798869600.bin.gz",
+ "boyut": 366622,
+ "sha256": "28d780ed84a5852e04d51274bb11f8be89d466d21389f8a108da6efb77dbffbc",
+ "onceki": "paket-1798848000.bin.gz"
+}
